@@ -84,6 +84,15 @@ def main():
             tid = item.trip.trip_id
             c['corse presenti nel GTFS'] += tid in trip_ids
             tail = tid.split('_')[-1]
+            nav = tid.replace('AUT_', 'NAV_', 1)
+            c['senza trip_id (mezzo fuori corsa)'] += not tid
+            c['con AUT_->NAV_: presente nel GTFS'] += nav in trip_ids
+            if nav in trip_ids and name == 'vehiclePositions':
+                c['...stessa linea'] += by_id[nav]['route_id'] == item.trip.route_id
+                c['...stessa partenza'] += start.get(nav, (0, ''))[1] == item.trip.start_time
+                c['...stessa fermata/sequenza'] += any(s == item.stop_id for s, _ in at[nav])
+            if nav in trip_ids and name == 'tripUpdates':
+                c['...previsioni su fermate della corsa'] += sum(u.stop_id in {s for s, _ in at[nav]} for u in item.stop_time_update)
             c['ultimo numero = trip_id statico'] += tail in trip_ids
             if name == 'vehiclePositions':
                 m = key.get((item.trip.route_id, item.trip.start_time), [])
