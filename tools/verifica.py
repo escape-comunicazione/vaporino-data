@@ -45,6 +45,29 @@ def main():
     log('feed_info:', rows('feed_info.txt'))
 
     trip_ids, stop_ids = {t['trip_id'] for t in trips}, {s['stop_id'] for s in stops}
+    by_id = {t['trip_id']: t for t in trips}
+    start, at = {}, collections.defaultdict(set)
+    for st in rows('stop_times.txt'):
+        k = (st['trip_id'], int(st['stop_sequence']))
+        at[st['trip_id']].add((st['stop_id'], st['departure_time']))
+        if st['trip_id'] not in start or k[1] < start[st['trip_id']][0]:
+            start[st['trip_id']] = (k[1], st['departure_time'])
+    log('\n== Campioni ==')
+    log('trip_id statici:', [t['trip_id'] for t in trips[:8]])
+    log('route_id statici:', [r['route_id'] for r in routes])
+    log('colonne trips:', list(trips[0]) if trips else [])
+    # servizi attivi oggi
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1))).strftime('%Y%m%d')
+    wd = datetime.datetime.strptime(today, '%Y%m%d').strftime('%A').lower()
+    active = {c['service_id'] for c in cal if c['start_date'] <= today <= c['end_date'] and c[wd] == '1'}
+    for d in dates:
+        if d['date'] == today:
+            (active.add if d['exception_type'] == '1' else active.discard)(d['service_id'])
+    key = collections.defaultdict(list)
+    for t in trips:
+        if t['service_id'] in active and t['trip_id'] in start:
+            key[(t['route_id'], start[t['trip_id']][1])].append(t['trip_id'])
+    log('servizi attivi oggi:', sorted(active), '| corse attive:', sum(len(v) for v in key.values()))
     for name in ('tripUpdates', 'vehiclePositions'):
         log(f'\n== Tempo reale: {name} ==')
         try:
@@ -58,7 +81,18 @@ def main():
         for e in feed.entity:
             item = e.trip_update if name == 'tripUpdates' else e.vehicle
             c['corse'] += 1
-            c['corse presenti nel GTFS'] += item.trip.trip_id in trip_ids
+            tid = item.trip.trip_id
+            c['corse presenti nel GTFS'] += tid in trip_ids
+            tail = tid.split('_')[-1]
+            c['ultimo numero = trip_id statico'] += tail in trip_ids
+            if name == 'vehiclePositions':
+                m = key.get((item.trip.route_id, item.trip.start_time), [])
+                c['route+partenza: una sola corsa'] += len(m) == 1
+                c['route+partenza: piu corse'] += len(m) > 1
+                c['route+partenza: nessuna'] += not m
+                if c['corse'] <= 8:
+                    log('rt', tid, item.trip.route_id, item.trip.direction_id, item.trip.start_time, 'stop', item.stop_id, 'seq', item.current_stop_sequence,
+                        '-> candidate', m[:4], 'statico[numero]', by_id.get(tail, {}).get('route_id'), start.get(tail))
             if name == 'tripUpdates':
                 for u in item.stop_time_update:
                     c['previsioni'] += 1
