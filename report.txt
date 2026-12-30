@@ -1,0 +1,66 @@
+Verifica del 2026-12-30 21:25 UTC
+
+== GTFS statico ==
+routes.txt: 1922 byte
+calendar.txt: 394 byte
+calendar_dates.txt: 871 byte
+stop_times.txt: 19710855 byte
+agency.txt: 190 byte
+shapes.txt: 2739265 byte
+feed_info.txt: 207 byte
+trips.txt: 1847931 byte
+stops.txt: 10171 byte
+agenzie: ['ACTVs.p.a']
+linee: 22 ['1', '11', '13', '15', '17', '20', '4.1', '4.2', '5.1', '5.2', '6', '3', 'N', 'NLN', 'NMU', '9', '22', '14', '2', '10', '12', '2/']
+fermate: 156 | corse: 18942 | orari: 211915
+corse con shape_id: 18942 | punti shapes: 46466
+calendar: 6 | calendar_dates: 28
+validità: 20261224 - 20270122
+feed_info: [{'feed_id': '0', 'feed_publisher_name': 'ACTV S.p.a', 'feed_publisher_url': 'http://www.actv.it/', 'feed_lang': 'IT', 'feed_start_date': '20261224', 'feed_end_date': '20270122', 'feed_version': '', 'default_lang': '', 'feed_contact_email': '', 'feed_contact_url': ''}]
+
+== Tempo reale: tripUpdates ==
+entità: 22 | età del feed (s): 0
+{'corse': 22, 'corse presenti nel GTFS': 0, 'previsioni': 64, 'previsioni con stop_id nel GTFS': 64, 'con orario assoluto': 64, 'con ritardo': 64}
+esempio: id: "TripUpdate_AUT_ACTV_657_8115_401"
+trip_update {
+  trip {
+    trip_id: "AUT_ACTV_657_8115"
+  }
+  vehicle {
+    id: "401"
+    label: "191"
+    wheelchair_accessible: WHEELCHAIR_ACCESSIBLE
+  }
+  timestamp: 1798665906
+  delay: 240
+}
+
+
+== Tempo reale: vehiclePositions ==
+entità: 24 | età del feed (s): 0
+{'corse': 24, 'corse presenti nel GTFS': 0}
+esempio: id: "VehiclePosition_354"
+vehicle {
+  trip {
+    trip_id: "AUT_ACTV_657_7279"
+    start_time: "22:21:00"
+    start_date: "20261230"
+    schedule_relationship: SCHEDULED
+    route_id: "1_UN"
+    direction_id: 0
+  }
+  position {
+    latitude: 45.4409256
+    longitude: 12.3220329
+    bearing: 0
+  }
+  current_stop_sequence: 1
+  timestamp: 1798665915
+  stop_id: "5030"
+  vehicle {
+    id: "354"
+    label: "86"
+    wheelchair_accessible: WHEELCHAIR_ACCESSIBLE
+  }
+}
+
