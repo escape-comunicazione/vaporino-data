@@ -1,4 +1,4 @@
-Verifica del 2026-12-30 21:26 UTC
+Verifica del 2026-12-30 21:28 UTC
 
 == GTFS statico ==
 routes.txt: 1922 byte
@@ -26,7 +26,7 @@ servizi attivi oggi: ['NAV_657_6C2405_000'] | corse attive: 1323
 
 == Tempo reale: tripUpdates ==
 entità: 22 | età del feed (s): 0
-{'corse': 22, 'corse presenti nel GTFS': 0, 'ultimo numero = trip_id statico': 0, 'previsioni': 61, 'previsioni con stop_id nel GTFS': 61, 'con orario assoluto': 61, 'con ritardo': 61}
+{'corse': 22, 'corse presenti nel GTFS': 0, 'senza trip_id (mezzo fuori corsa)': 0, 'con AUT_->NAV_: presente nel GTFS': 22, '...previsioni su fermate della corsa': 56, 'ultimo numero = trip_id statico': 0, 'previsioni': 56, 'previsioni con stop_id nel GTFS': 56, 'con orario assoluto': 56, 'con ritardo': 56}
 esempio: id: "TripUpdate_AUT_ACTV_657_8115_401"
 trip_update {
   trip {
@@ -37,7 +37,7 @@ trip_update {
     label: "191"
     wheelchair_accessible: WHEELCHAIR_ACCESSIBLE
   }
-  timestamp: 1798665986
+  timestamp: 1798666077
   delay: 240
 }
 
@@ -48,11 +48,11 @@ rt AUT_ACTV_657_7279 1_UN 0 22:21:00 stop 5032 seq 2 -> candidate ['NAV_ACTV_657
 rt   0  stop  seq 0 -> candidate [] statico[numero] None None
 rt   0  stop  seq 0 -> candidate [] statico[numero] None None
 rt   0  stop  seq 0 -> candidate [] statico[numero] None None
-rt AUT_ACTV_657_7428 1_UN 0 21:45:00 stop 5052 seq 15 -> candidate ['NAV_ACTV_657_7428'] statico[numero] None None
+rt AUT_ACTV_657_7428 1_UN 0 21:45:00 stop 5053 seq 16 -> candidate ['NAV_ACTV_657_7428'] statico[numero] None None
 rt   0  stop  seq 0 -> candidate [] statico[numero] None None
 rt   0  stop  seq 0 -> candidate [] statico[numero] None None
 rt   0  stop  seq 0 -> candidate [] statico[numero] None None
-{'corse': 24, 'corse presenti nel GTFS': 0, 'ultimo numero = trip_id statico': 0, 'route+partenza: una sola corsa': 11, 'route+partenza: piu corse': 2, 'route+partenza: nessuna': 11}
+{'corse': 24, 'corse presenti nel GTFS': 0, 'senza trip_id (mezzo fuori corsa)': 9, 'con AUT_->NAV_: presente nel GTFS': 15, '...stessa linea': 13, '...stessa partenza': 13, '...stessa fermata/sequenza': 15, 'ultimo numero = trip_id statico': 0, 'route+partenza: una sola corsa': 11, 'route+partenza: piu corse': 2, 'route+partenza: nessuna': 11}
 esempio: id: "VehiclePosition_354"
 vehicle {
   trip {
@@ -64,12 +64,12 @@ vehicle {
     direction_id: 0
   }
   position {
-    latitude: 45.4418411
-    longitude: 12.3244524
-    bearing: 59
+    latitude: 45.4422874
+    longitude: 12.32586
+    bearing: 90
   }
   current_stop_sequence: 2
-  timestamp: 1798666005
+  timestamp: 1798666095
   stop_id: "5032"
   vehicle {
     id: "354"
