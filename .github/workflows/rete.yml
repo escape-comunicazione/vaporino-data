@@ -1,8 +1,7 @@
 name: Rete pedonale
 # Ogni mese controlla l'età di data/pedonale.json; lo rigenera solo se ha più di 90 giorni.
+# Nella stessa esecuzione rigenera data/punti.json (musei, chiese, ponti, fermate, negozi con nome).
 on:
-  push:
-    branches: [rete-pedonale]  # TEMPORANEO: prima costruzione, da togliere prima di unire
   schedule:
     - cron: '20 4 1 * *'
   workflow_dispatch:
@@ -17,7 +16,10 @@ jobs:
         with:
           python-version: '3.12'
       - id: controllo
-        run: echo "serve=$(python tools/rete.py --serve 90)" >> "$GITHUB_OUTPUT"
+        run: |
+          s=$(python tools/rete.py --serve 90)
+          [ -f data/punti.json ] || s=si
+          echo "serve=$s" >> "$GITHUB_OUTPUT"
       - if: steps.controllo.outputs.serve == 'si'
         run: |
           pip install osmium
@@ -26,11 +28,12 @@ jobs:
           curl -fsSL -o /tmp/nordest.osm.pbf https://download.geofabrik.de/europe/italy/nord-est-latest.osm.pbf
           osmium extract -b 12.20,45.30,12.45,45.55 /tmp/nordest.osm.pbf -o /tmp/laguna.osm.pbf --overwrite
           python tools/rete.py /tmp/laguna.osm.pbf
+          python tools/punti.py /tmp/laguna.osm.pbf
       - if: steps.controllo.outputs.serve == 'si'
         run: |
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          git add data/pedonale.json
+          git add data/pedonale.json data/punti.json
           git diff --cached --quiet && exit 0
-          git commit -m "Rete pedonale rigenerata"
+          git commit -m "Rete pedonale e punti di interesse rigenerati"
           git push
