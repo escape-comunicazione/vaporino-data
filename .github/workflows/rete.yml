@@ -1,6 +1,8 @@
 name: Rete pedonale
 # Ogni mese controlla l'età di data/pedonale.json; lo rigenera solo se ha più di 90 giorni.
 on:
+  push:
+    branches: [rete-pedonale]  # TEMPORANEO: prima costruzione, da togliere prima di unire
   schedule:
     - cron: '20 4 1 * *'
   workflow_dispatch:
