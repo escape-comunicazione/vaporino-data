@@ -1,0 +1,34 @@
+name: Rete pedonale
+# Ogni mese controlla l'età di data/pedonale.json; lo rigenera solo se ha più di 90 giorni.
+on:
+  schedule:
+    - cron: '20 4 1 * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rete:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: controllo
+        run: echo "serve=$(python tools/rete.py --serve 90)" >> "$GITHUB_OUTPUT"
+      - if: steps.controllo.outputs.serve == 'si'
+        run: |
+          pip install osmium
+          sudo apt-get install -y osmium-tool
+          # Estratto dell'Italia nord-orientale (Geofabrik) e ritaglio sulla laguna.
+          curl -fsSL -o /tmp/nordest.osm.pbf https://download.geofabrik.de/europe/italy/nord-est-latest.osm.pbf
+          osmium extract -b 12.20,45.30,12.45,45.55 /tmp/nordest.osm.pbf -o /tmp/laguna.osm.pbf --overwrite
+          python tools/rete.py /tmp/laguna.osm.pbf
+      - if: steps.controllo.outputs.serve == 'si'
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add data/pedonale.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Rete pedonale rigenerata"
+          git push

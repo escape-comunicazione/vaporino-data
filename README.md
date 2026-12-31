@@ -14,3 +14,6 @@ Fonte: GTFS ACTV Navigazione. Orari in secondi dalla mezzanotte del giorno di se
 | `tracciati.json` | encoded polyline (precisione 5), indicizzate da `percorsi[].tracciato` |
 
 Il `trip_id` del GTFS è `prefisso` + `id`; nel tempo reale `NAV_` diventa `AUT_`.
+
+## Rete pedonale
+`data/pedonale.json`: grafo dei percorsi a piedi da OpenStreetMap (© OpenStreetMap contributors, licenza ODbL). Il workflow "Rete pedonale" lo rigenera ogni mese, solo se ha più di 90 giorni.
