@@ -1,7 +1,7 @@
 name: Genera dati
 on:
   schedule:
-    - cron: '17 3 * * *'
+    - cron: '17 3 * * 1'  # una volta a settimana: il feed copre circa 4 settimane
   workflow_dispatch:
   push:
     paths: ['tools/genera.py', '.github/workflows/genera.yml']
