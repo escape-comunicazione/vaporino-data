@@ -16,7 +16,7 @@ Fonte: GTFS ACTV Navigazione. Orari in secondi dalla mezzanotte del giorno di se
 Il `trip_id` del GTFS è `prefisso` + `id`; nel tempo reale `NAV_` diventa `AUT_`.
 
 ## Punti di interesse
-`data/punti.json`: musei, chiese, ponti, fermate e negozi con nome, da OpenStreetMap (© OpenStreetMap contributors, ODbL). Formato: `categorie`, `punti` = `[nome, indice_categoria, lat, lon]`. Le fermate già coperte da una fermata ACTV (entro 60 m) sono escluse. Lo rigenera lo stesso workflow mensile di `pedonale.json`.
+`data/punti.json`: musei, luoghi di culto, ponti e negozi con nome, da OpenStreetMap (© OpenStreetMap contributors, ODbL). Formato: `categorie`, `punti` = `[nome, indice_categoria, lat, lon]`. Le fermate non sono qui: quelle dei vaporetti sono in `fermate.json`. Lo rigenera lo stesso workflow mensile di `pedonale.json`; il workflow ha un parametro `forza` per rigenerare subito.
 
 ## Rete pedonale
 `data/pedonale.json`: grafo dei percorsi a piedi da OpenStreetMap (© OpenStreetMap contributors, licenza ODbL). Il workflow "Rete pedonale" lo rigenera ogni mese, solo se ha più di 90 giorni.

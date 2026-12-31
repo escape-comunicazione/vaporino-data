@@ -2,11 +2,11 @@
 """Punti di interesse di Venezia da OpenStreetMap: scrive data/punti.json.
 
 Uso:
-  python tools/punti.py FILE.osm.pbf [--fermate data/fermate.json] [--out data/punti.json]
+  python tools/punti.py FILE.osm.pbf [--out data/punti.json]
 
 Solo elementi con nome e con una di queste categorie:
-  museo (tourism=museum|gallery), chiesa (amenity=place_of_worship), ponte (man_made=bridge),
-  fermata (public_transport con nome, scartata se c'è una fermata ACTV entro 60 m), negozio (shop con nome).
+  museo (tourism=museum|gallery), luogo di culto (amenity=place_of_worship), ponte (man_made=bridge), negozio (shop).
+Le fermate dei vaporetti non si prendono da qui: sono in fermate.json (ACTV). Le fermate OSM includono anche i bus.
 Per le vie (ponti, edifici) la posizione è il centro dei nodi.
 
 Formato: generato, fonte, categorie (lista), punti: [nome, indice_categoria, lat, lon].
@@ -16,8 +16,7 @@ import argparse, datetime, json, math, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'data', 'punti.json')
-FERMATE = os.path.join(HERE, '..', 'data', 'fermate.json')
-CATEGORIE = ['museo', 'chiesa', 'ponte', 'fermata', 'negozio']
+CATEGORIE = ['museo', 'luogo di culto', 'ponte', 'negozio']
 
 
 def categoria(tags):
@@ -26,21 +25,12 @@ def categoria(tags):
     if tags.get('tourism') in ('museum', 'gallery'):
         return 'museo'
     if tags.get('amenity') == 'place_of_worship':
-        return 'chiesa'
+        return 'luogo di culto'
     if tags.get('man_made') == 'bridge':
         return 'ponte'
-    if tags.get('public_transport'):
-        return 'fermata'
     if 'shop' in tags:
         return 'negozio'
     return None
-
-
-def metri(a, b):
-    la1, lo1 = map(math.radians, a)
-    la2, lo2 = map(math.radians, b)
-    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
-    return 2 * 6371000 * math.asin(math.sqrt(h))
 
 
 def leggi(file):
@@ -80,16 +70,6 @@ def leggi(file):
     return h.trovati
 
 
-def senza_doppioni_actv(trovati, fermate_actv):
-    """Scarta le fermate OSM già coperte da una fermata ACTV entro 60 m."""
-    out = []
-    for nome, cat, la, lo in trovati:
-        if cat == 'fermata' and any(metri((la, lo), (f['lat'], f['lon'])) < 60 for f in fermate_actv):
-            continue
-        out.append((nome, cat, la, lo))
-    return out
-
-
 def scrivi(trovati, out):
     trovati = sorted(set((n, c, round(la, 5), round(lo, 5)) for n, c, la, lo in trovati))
     dati = {'generato': datetime.date.today().isoformat(),
@@ -106,11 +86,9 @@ def scrivi(trovati, out):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('file')
-    p.add_argument('--fermate', default=FERMATE)
     p.add_argument('--out', default=OUT)
     a = p.parse_args()
-    fermate = json.load(open(a.fermate, encoding='utf-8'))
-    trovati = senza_doppioni_actv(leggi(a.file), fermate)
+    trovati = leggi(a.file)
     if not trovati:
         raise SystemExit('nessun punto: controlla l\'estratto')
     scrivi(trovati, a.out)

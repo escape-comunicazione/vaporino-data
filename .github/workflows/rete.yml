@@ -1,10 +1,15 @@
 name: Rete pedonale
 # Ogni mese controlla l'età di data/pedonale.json; lo rigenera solo se ha più di 90 giorni.
-# Nella stessa esecuzione rigenera data/punti.json (musei, chiese, ponti, fermate, negozi con nome).
+# Nella stessa esecuzione rigenera data/punti.json (musei, luoghi di culto, ponti, negozi con nome).
 on:
   schedule:
     - cron: '20 4 1 * *'
   workflow_dispatch:
+    inputs:
+      forza:
+        description: 'Rigenera anche se il file è recente'
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -19,6 +24,7 @@ jobs:
         run: |
           s=$(python tools/rete.py --serve 90)
           [ -f data/punti.json ] || s=si
+          [ "${{ inputs.forza }}" = "true" ] && s=si
           echo "serve=$s" >> "$GITHUB_OUTPUT"
       - if: steps.controllo.outputs.serve == 'si'
         run: |
