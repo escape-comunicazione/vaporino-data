@@ -17,3 +17,7 @@ Il `trip_id` del GTFS è `prefisso` + `id`; nel tempo reale `NAV_` diventa `AUT_
 
 ## Rete pedonale
 `data/pedonale.json`: grafo dei percorsi a piedi da OpenStreetMap (© OpenStreetMap contributors, licenza ODbL). Il workflow "Rete pedonale" lo rigenera ogni mese, solo se ha più di 90 giorni.
+
+## Licenze
+- `data/pedonale.json`: derivato da OpenStreetMap © OpenStreetMap contributors, pubblicato sotto **ODbL** (https://opendatacommons.org/licenses/odbl/1.0/). Chi lo riusa deve citare OpenStreetMap e offrire il database derivato con la stessa licenza.
+- `data/` (orari, fermate, tracciati, tempo reale collegato): dati di ACTV S.p.A. La fonte non dichiara una licenza di riuso (sito ACTV: "© 2024 Actv SpA"). Una licenza esplicita è in attesa di richiesta; fino ad allora il riuso è sotto la responsabilità di chi lo fa.
