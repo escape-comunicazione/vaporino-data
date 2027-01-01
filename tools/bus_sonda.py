@@ -34,6 +34,16 @@ def statico():
     fl = [s for s in fermate if 'lido' in s.get('stop_name', '').lower()]
     print(f'fermate con "Lido" nel nome: {len(fl)}; esempi:', [s['stop_name'] for s in fl[:5]])
     print('linee (nomi brevi):', sorted(r.get('route_short_name', '') for r in rotte)[:60])
+    # Indizi dati da un utente: linee con lettere A, B, C, V o 11; fermate tipiche del Lido.
+    indizi = {'A', 'B', 'C', 'V', '11'}
+    trovate = [r for r in rotte if r.get('route_short_name', '').strip().upper() in indizi]
+    print('linee A/B/C/V/11:', [(r['route_short_name'], r.get('route_long_name', '')) for r in trovate])
+    nomi = ('malamocco', 'alberoni', 'pellestrina', 'santa maria elisabetta', 'sta maria elisabetta', 'sant\'elena')
+    fl2 = [s for s in fermate if any(n in s.get('stop_name', '').lower() for n in nomi)]
+    print(f'fermate Malamocco/Alberoni/Pellestrina/S.M. Elisabetta: {len(fl2)}; esempi:', sorted({s['stop_name'] for s in fl2})[:15])
+    # Fermate nella zona del Lido (coordinate approssimate).
+    zona = [s for s in fermate if 45.36 <= float(s['stop_lat']) <= 45.42 and 12.30 <= float(s['stop_lon']) <= 12.40]
+    print(f'fermate nella zona Lido/Malamocco (coordinate): {len(zona)}; esempi:', sorted({s['stop_name'] for s in zona})[:15])
     return {v.get('trip_id') for v in viaggi}
 
 
