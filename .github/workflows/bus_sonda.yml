@@ -1,0 +1,16 @@
+name: Sonda bus ACTV (manuale)
+# Solo controllo: conteggi da GTFS automobilistico e feed tempo reale dei bus. Non scrive dati.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install gtfs-realtime-bindings
+      - run: python tools/bus_sonda.py
