@@ -134,7 +134,7 @@ def build(raw, ns='', prefix=PREFIX, linee=None, oggi=True):
 
     pattern_list = []
     for (route, direction, headsign, ids, seq, shape, no_board, no_alight) in patterns:
-        p = {'linea': ns + route, 'dir': direction, 'verso': headsign, 'fermate': ids, 'seq': seq, 'tracciato': shape}
+        p = {'linea': ns + route, 'dir': direction, 'verso': headsign, 'fermate': [ns + i for i in ids], 'seq': seq, 'tracciato': shape}
         if no_board:
             p['noSalita'] = no_board
         if no_alight:
