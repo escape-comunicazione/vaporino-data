@@ -1,0 +1,29 @@
+name: Sonda feed ACTV (manuale)
+# Solo controllo: prova gli URL indicati e stampa codice HTTP, tipo e dimensione. Non scrive dati.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prova gli URL
+        run: |
+          # Confermati (verifica del 30/12/2026): vaporetti.
+          # Ipotesi da verificare: percorsi dei bus (automobilistico), non confermati.
+          urls="
+          https://actv.avmspa.it/sites/default/files/attachments/opendata/navigazione/actv_nav.zip
+          https://tpl.actv.it/nav/GTFSRT/tripUpdates
+          https://tpl.actv.it/nav/GTFSRT/vehiclePositions
+          https://tpl.actv.it/nav/GTFSRT/
+          https://actv.avmspa.it/sites/default/files/attachments/opendata/automobilistico/actv_aut.zip
+          https://actv.avmspa.it/sites/default/files/attachments/opendata/automobilistico/actv_bus.zip
+          https://tpl.actv.it/aut/GTFSRT/tripUpdates
+          https://tpl.actv.it/aut/GTFSRT/vehiclePositions
+          https://tpl.actv.it/aut/GTFSRT/
+          "
+          for u in $urls; do
+            r=$(curl -sS -m 60 -o /tmp/sonda.bin -w '%{http_code} %{content_type} %{size_download}' "$u" 2>&1 || echo "errore curl $?")
+            echo "$r  $u"
+          done
