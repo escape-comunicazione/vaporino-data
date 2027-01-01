@@ -1,6 +1,6 @@
 # vaporino-data
 
-Orari dei vaporetti ACTV in JSON leggeri, rigenerati ogni giorno da `tools/genera.py` (workflow "Genera dati").
+Orari dei vaporetti ACTV e delle linee bus del Lido (11, A, B, C, V), in JSON leggeri, rigenerati ogni settimana da `tools/genera.py` (workflow "Genera dati"). Le linee bus vengono dal GTFS automobilistico, senza tempo reale; i loro ID hanno il prefisso `B`.
 
 Fonte: GTFS ACTV Navigazione. Orari in secondi dalla mezzanotte del giorno di servizio (possono superare 86400).
 
