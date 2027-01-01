@@ -1,21 +1,26 @@
-"""Converte il GTFS di ACTV Navigazione nei JSON leggeri usati dall'app (cartella data/).
+"""Converte il GTFS di ACTV Navigazione (e le linee bus del Lido) nei JSON leggeri usati dall'app (cartella data/).
 
 Orari in secondi dalla mezzanotte del giorno di servizio (possono superare 86400).
-Uso: python tools/genera.py [file.zip]   (senza argomento scarica il feed ufficiale)
+Le linee bus del Lido (11, A, B, C, V) vengono dal GTFS automobilistico, senza tempo reale:
+i loro ID hanno il prefisso "B" per non confondersi con quelli dei vaporetti.
+Uso: python tools/genera.py [file.zip]   (senza argomento scarica il feed ufficiale dei vaporetti)
 """
 import collections, csv, datetime, hashlib, io, json, os, sys, urllib.request, zipfile
 from zoneinfo import ZoneInfo
 
 STATIC = 'https://actv.avmspa.it/sites/default/files/attachments/opendata/navigazione/actv_nav.zip'
+BUS = 'https://actv.avmspa.it/sites/default/files/attachments/opendata/automobilistico/actv_aut.zip'
 PREFIX = 'NAV_ACTV_'  # nel tempo reale è AUT_ACTV_
+BUS_PREFIX = 'AUT_ACTV_'
+BUS_LINEE = {'11', 'A', 'B', 'C', 'V'}  # linee bus del Lido (nome breve)
 DEST = 'data'
 DAYS = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
 
 
-def fetch():
-    if len(sys.argv) > 1:
-        return open(sys.argv[1], 'rb').read()
-    req = urllib.request.Request(STATIC, headers={'User-Agent': 'vaporino-data'})
+def fetch(url, locale=None):
+    if locale:
+        return open(locale, 'rb').read()
+    req = urllib.request.Request(url, headers={'User-Agent': 'vaporino-data'})
     with urllib.request.urlopen(req, timeout=120) as r:
         return r.read()
 
@@ -40,7 +45,8 @@ def polyline(points):
     return ''.join(out)
 
 
-def build(raw):
+def build(raw, ns='', prefix=PREFIX, linee=None, oggi=True):
+    """Un feed GTFS. ns: prefisso degli ID (fermate, linee, corse); linee: filtro sui nomi brevi."""
     z = zipfile.ZipFile(io.BytesIO(raw))
 
     def rows(name):
@@ -51,7 +57,10 @@ def build(raw):
 
     stops = {s['stop_id']: s for s in rows('stops.txt')}
     routes = rows('routes.txt')
-    trips = rows('trips.txt')
+    if linee:
+        routes = [r for r in routes if r.get('route_short_name', '') in linee]
+    wanted = {r['route_id'] for r in routes}
+    trips = [t for t in rows('trips.txt') if not linee or t['route_id'] in wanted]
 
     times = collections.defaultdict(list)
     for st in rows('stop_times.txt'):
@@ -84,7 +93,7 @@ def build(raw):
         if len(sts) < 2:
             skipped += 1
             continue
-        if not t['trip_id'].startswith(PREFIX):
+        if not t['trip_id'].startswith(prefix):
             raise SystemExit('trip_id con prefisso inatteso: ' + t['trip_id'])
         ids = tuple(s['stop_id'] for s in sts)
         missing = [i for i in ids if i not in stops]
@@ -107,7 +116,7 @@ def build(raw):
         pattern = patterns.setdefault(key, len(patterns))
         offsets = tuple(v - passing[0] for v in passing)
         profile = profiles.setdefault(offsets, len(profiles))
-        runs.append([t['trip_id'][len(PREFIX):], pattern, service_ids.index(t['service_id']), passing[0], profile])
+        runs.append([ns + t['trip_id'][len(prefix):], pattern, service_ids.index(t['service_id']), passing[0], profile])
 
         used_stops.update(ids)
         for i in ids:
@@ -116,16 +125,16 @@ def build(raw):
     stop_list = []
     for sid in sorted(used_stops):
         s = stops[sid]
-        stop_list.append({'id': sid, 'nome': s['stop_name'].strip(),
+        stop_list.append({'id': ns + sid, 'nome': s['stop_name'].strip(),
                           'lat': round(float(s['stop_lat']), 6), 'lon': round(float(s['stop_lon']), 6),
-                          'linee': sorted(stop_lines[sid])})
+                          'linee': sorted(ns + x for x in stop_lines[sid])})
 
-    lines = [{'id': r['route_id'], 'nome': r.get('route_short_name', ''), 'desc': r.get('route_long_name', ''),
+    lines = [{'id': ns + r['route_id'], 'nome': r.get('route_short_name', ''), 'desc': r.get('route_long_name', ''),
               'colore': r.get('route_color', ''), 'testo': r.get('route_text_color', '')} for r in routes]
 
     pattern_list = []
     for (route, direction, headsign, ids, seq, shape, no_board, no_alight) in patterns:
-        p = {'linea': route, 'dir': direction, 'verso': headsign, 'fermate': ids, 'seq': seq, 'tracciato': shape}
+        p = {'linea': ns + route, 'dir': direction, 'verso': headsign, 'fermate': ids, 'seq': seq, 'tracciato': shape}
         if no_board:
             p['noSalita'] = no_board
         if no_alight:
@@ -139,13 +148,16 @@ def build(raw):
         'linee.json': lines,
         'calendario.json': [services[s] for s in service_ids],
         # corsa: [id senza prefisso, percorso, servizio, partenza, profilo]
-        'corse.json': {'prefisso': PREFIX, 'percorsi': pattern_list, 'profili': list(profiles), 'corse': runs},
+        'corse.json': {'prefisso': prefix, 'percorsi': pattern_list, 'profili': list(profiles), 'corse': runs},
         'tracciati.json': shapes,
     }
 
     # controlli
     if not runs or not stop_list:
         raise SystemExit('nessuna corsa o fermata: feed non valido')
+    if not oggi:
+        print(f'[{ns or "vaporetti"}] fermate {len(stop_list)} | linee {len(lines)} | corse {len(runs)} | orari {total}')
+        return data
     offsets_by_index = list(profiles)
     rebuilt = sum(len(offsets_by_index[r[4]]) for r in runs)
     if rebuilt != total:
@@ -165,8 +177,25 @@ def build(raw):
     return data
 
 
+def unisci(a, b):
+    """Aggiunge il feed b al feed a: gli indici di servizi, forme, pattern e profili di b vengono spostati."""
+    ca, cb = a['corse.json'], b['corse.json']
+    off_cal, off_forme, off_per, off_pro = len(a['calendario.json']), len(a['tracciati.json']), len(ca['percorsi']), len(ca['profili'])
+    percorsi = [dict(p, tracciato=p['tracciato'] + off_forme if p['tracciato'] >= 0 else -1) for p in cb['percorsi']]
+    corse = [[i, pat + off_per, srv + off_cal, part, pro + off_pro] for i, pat, srv, part, pro in cb['corse']]
+    return {
+        'fermate.json': a['fermate.json'] + b['fermate.json'],
+        'linee.json': a['linee.json'] + b['linee.json'],
+        'calendario.json': a['calendario.json'] + b['calendario.json'],
+        'corse.json': {'prefisso': ca['prefisso'], 'percorsi': ca['percorsi'] + percorsi,
+                       'profili': ca['profili'] + cb['profili'], 'corse': ca['corse'] + corse},
+        'tracciati.json': a['tracciati.json'] + b['tracciati.json'],
+    }
+
+
 def main():
-    data = build(fetch())
+    data = unisci(build(fetch(STATIC, sys.argv[1] if len(sys.argv) > 1 else None)),
+                  build(fetch(BUS), ns='B', prefix=BUS_PREFIX, linee=BUS_LINEE, oggi=False))
     files = {name: json.dumps(v, ensure_ascii=False, separators=(',', ':')).encode() for name, v in data.items()}
     digest = hashlib.sha256(b''.join(files[n] for n in sorted(files))).hexdigest()[:12]
     os.makedirs(DEST, exist_ok=True)
