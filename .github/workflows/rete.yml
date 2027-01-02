@@ -1,9 +1,9 @@
 name: Rete pedonale
-# Ogni mese controlla l'età di data/pedonale.json; lo rigenera solo se ha più di 90 giorni.
+# Ogni tre mesi controlla l'età di data/pedonale.json; lo rigenera solo se ha più di 90 giorni.
 # Nella stessa esecuzione rigenera data/punti.json (musei, luoghi di culto, ponti, negozi con nome).
 on:
   schedule:
-    - cron: '20 4 1 * *'
+    - cron: '20 4 1 1,4,7,10 *'
   workflow_dispatch:
     inputs:
       forza:
