@@ -5,7 +5,8 @@ Uso:
   python tools/punti.py FILE.osm.pbf [--out data/punti.json]
 
 Solo elementi con nome e con una di queste categorie:
-  museo (tourism=museum|gallery), luogo di culto (amenity=place_of_worship), ponte (man_made=bridge), negozio (shop).
+  museo (tourism=museum|gallery), luogo di culto (amenity=place_of_worship), ponte (man_made=bridge), negozio (shop),
+  hotel (tourism=hotel), ospedale (amenity=hospital).
 Le fermate dei vaporetti non si prendono da qui: sono in fermate.json (ACTV). Le fermate OSM includono anche i bus.
 Per le vie (ponti, edifici) la posizione è il centro dei nodi.
 
@@ -16,7 +17,7 @@ import argparse, datetime, json, math, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'data', 'punti.json')
-CATEGORIE = ['museo', 'luogo di culto', 'ponte', 'negozio']
+CATEGORIE = ['museo', 'luogo di culto', 'ponte', 'negozio', 'hotel', 'ospedale']
 
 
 def categoria(tags):
@@ -30,6 +31,10 @@ def categoria(tags):
         return 'ponte'
     if 'shop' in tags:
         return 'negozio'
+    if tags.get('tourism') == 'hotel':
+        return 'hotel'
+    if tags.get('amenity') == 'hospital':
+        return 'ospedale'
     return None
 
 
