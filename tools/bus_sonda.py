@@ -84,6 +84,23 @@ def main():
         rotte_rt = {p.split('_')[0] for p in parti}
         rotte_st = {p.split('_')[0] for p in statiche}
         print(f'{nome}: prima parte (linea) presente nel GTFS {len(rotte_rt & rotte_st)}/{len(rotte_rt)}: {sorted(rotte_rt)[:10]}')
+        if nome == 'tripUpdates':
+            # Per ogni numero di corsa, linee statiche che lo usano: serve a trovare una mappatura linea RT -> GTFS.
+            per_numero = {}
+            for v in VIAGGI_ROWS:
+                p = v['trip_id'].replace('AUT_ACTV_', '', 1)
+                if '_' in p:
+                    r, n = p.split('_', 1)
+                    per_numero.setdefault(n, []).append(r)
+            coppie = Counter()
+            for i in ids:
+                p = i.replace('AUT_ACTV_', '', 1)
+                if '_' in p:
+                    r, n = p.split('_', 1)
+                    for rs in per_numero.get(n, []):
+                        coppie[(r, rs)] += 1
+            print(f'{nome}: coppie (linea RT, linea GTFS) con stesso numero di corsa: {coppie.most_common(15)}')
+            print(f'{nome}: linee nel GTFS (prime parti, prime 30): {sorted(rotte_st)[:30]}')
 
 
 if __name__ == '__main__':
