@@ -27,6 +27,7 @@ def statico():
     fermate = tabella(z, 'stops.txt')
     print(f'linee {len(rotte)} | corse {len(viaggi)} | fermate {len(fermate)}')
     print('tipi di linea:', Counter(r.get('route_type') for r in rotte))
+    print('linee di tipo 0 (tram):', [(r.get('route_id'), r.get('route_short_name'), r.get('route_long_name')) for r in rotte if r.get('route_type') == '0'])
     lido = [r for r in rotte if 'lido' in (r.get('route_long_name', '') + r.get('route_short_name', '')).lower()]
     print(f'linee con "Lido" nel nome: {len(lido)}')
     for r in lido[:15]:
@@ -44,6 +45,8 @@ def statico():
     # Fermate nella zona del Lido (coordinate approssimate).
     zona = [s for s in fermate if 45.36 <= float(s['stop_lat']) <= 45.42 and 12.30 <= float(s['stop_lon']) <= 12.40]
     print(f'fermate nella zona Lido/Malamocco (coordinate): {len(zona)}; esempi:', sorted({s['stop_name'] for s in zona})[:15])
+    global VIAGGI_ROWS
+    VIAGGI_ROWS = viaggi
     return {v.get('trip_id') for v in viaggi}
 
 
@@ -72,6 +75,15 @@ def main():
         diretti = len(ids & viaggi)
         senza_prefisso = len({i.replace('AUT_', 'NAV_', 1) for i in ids} & viaggi)
         print(f'{nome}: abbinati diretti {diretti}/{len(ids)}; con AUT_->NAV_ {senza_prefisso}/{len(ids)}')
+        # Confronto della parte dopo il prefisso, e della sola parte numerica finale.
+        parti = {i.replace('AUT_ACTV_', '', 1) for i in ids}
+        statiche = {v['trip_id'].replace('AUT_ACTV_', '', 1) for v in VIAGGI_ROWS}
+        num = {p.rsplit('_', 1)[-1] for p in statiche}
+        print(f'{nome}: senza prefisso, abbinati {len(parti & statiche)}/{len(parti)}; solo numero finale {len({p.rsplit("_", 1)[-1] for p in parti} & num)}/{len(parti)}')
+        print(f'{nome}: esempi senza prefisso {sorted(parti)[:5]}')
+        rotte_rt = {p.split('_')[0] for p in parti}
+        rotte_st = {p.split('_')[0] for p in statiche}
+        print(f'{nome}: prima parte (linea) presente nel GTFS {len(rotte_rt & rotte_st)}/{len(rotte_rt)}: {sorted(rotte_rt)[:10]}')
 
 
 if __name__ == '__main__':
