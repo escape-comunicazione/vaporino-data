@@ -1,5 +1,7 @@
 name: Verifica feed ACTV
 on:
+  schedule:
+    - cron: '40 5 2 1,4,7,10 *'  # ogni tre mesi, il 2 del mese
   workflow_dispatch:
   push:
     paths: ['tools/verifica.py', '.github/workflows/verifica.yml']
