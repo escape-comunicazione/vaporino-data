@@ -1,4 +1,4 @@
-Verifica del 2026-12-31 10:24 UTC
+Verifica del 2027-01-02 17:18 UTC
 
 == GTFS statico ==
 routes.txt: 1922 byte
@@ -22,55 +22,89 @@ feed_info: [{'feed_id': '0', 'feed_publisher_name': 'ACTV S.p.a', 'feed_publishe
 trip_id statici: ['NAV_ACTV_657_86', 'NAV_ACTV_657_263', 'NAV_ACTV_657_292', 'NAV_ACTV_657_460', 'NAV_ACTV_657_752', 'NAV_ACTV_657_791', 'NAV_ACTV_657_2076', 'NAV_ACTV_657_2123']
 route_id statici: ['1_UN', '11_UN', '13_UN', '15_UN', '17_UN', '20_UN', '4.1_UN', '4.2_UN', '5.1_UN', '5.2_UN', '6_UN', '3_UN', 'N_UN', 'NLN_UN', 'NMU_UN', '9_UN', '22_UN', '14_UN', '2_UN', '10_UN', '12_UN', '2/_UN']
 colonne trips: ['route_id', 'note_id', 'trip_id', 'service_id', 'trip_short_name', 'trip_headsign', 'direction_id', 'block_id', 'shape_id', 'wheelchair_accessible', 'bikes_allowed', 'mean_duration_factor', 'mean_duration_offset', 'safe_duration_factor', 'safe_duration_offset', 'cars_allowed', 'peak_offpeak', 'mta_trip_id', 'boarding_type']
-servizi attivi oggi: ['NAV_657_6C2406_000'] | corse attive: 1325
+servizi attivi oggi: ['NAV_657_6C2408_000'] | corse attive: 1306
 
 == Tempo reale: tripUpdates ==
-entità: 38 | età del feed (s): 0
-{'corse': 38, 'corse presenti nel GTFS': 0, 'senza trip_id (mezzo fuori corsa)': 0, 'con AUT_->NAV_: presente nel GTFS': 38, '...previsioni su fermate della corsa': 269, 'ultimo numero = trip_id statico': 0, 'previsioni': 269, 'previsioni con stop_id nel GTFS': 269, 'con orario assoluto': 269, 'con ritardo': 269}
-esempio: id: "TripUpdate_AUT_ACTV_657_10532_438"
+entità: 45 | età del feed (s): 1
+{'corse': 45, 'corse presenti nel GTFS': 0, 'senza trip_id (mezzo fuori corsa)': 0, 'con AUT_->NAV_: presente nel GTFS': 45, '...previsioni su fermate della corsa': 278, 'ultimo numero = trip_id statico': 0, 'previsioni': 278, 'previsioni con stop_id nel GTFS': 278, 'con orario assoluto': 278, 'con ritardo': 278}
+esempio: id: "TripUpdate_AUT_ACTV_657_13090_452"
 trip_update {
   trip {
-    trip_id: "AUT_ACTV_657_10532"
+    trip_id: "AUT_ACTV_657_13090"
+    start_time: "17:20:00"
+    start_date: "20270102"
+    schedule_relationship: SCHEDULED
+    route_id: "1_UN"
+    direction_id: 1
   }
-  vehicle {
-    id: "438"
-    label: "CANALETTO"
-    wheelchair_accessible: WHEELCHAIR_ACCESSIBLE
+  stop_time_update {
+    stop_sequence: 19
+    arrival {
+      delay: 29
+      time: 1798910369
+    }
+    departure {
+      delay: 29
+      time: 1798910369
+    }
+    stop_id: "5034"
+    departure_occupancy_status: NO_DATA_AVAILABLE
   }
-  timestamp: 1798712524
-  delay: 0
-}
-
+  stop_time_update {
+    stop_sequence: 20
+    arrival {
+      delay: 24
+      time: 1798910544
+    }
+    departure {
+      delay: 24
+      time: 1798910544
+    }
+    stop_id: "5191"
+    departure_occupancy_status: NO_DATA_AVAILABLE
+  }
+  stop_time_update {
+    stop_sequence: 21
+    arrival {
+      delay: -72
+      time: 1798910628
+    }
+    departure {
+      delay: -72
+      time: 1798910628
+    }
+    stop_id: "5031"
+    depa
 
 == Tempo reale: vehiclePositions ==
-entità: 45 | età del feed (s): 0
-rt AUT_ACTV_657_9465 2_UN 0 11:13:00 stop 5082 seq 4 -> candidate ['NAV_ACTV_657_9465'] statico[numero] None None
-rt AUT_ACTV_657_9115 1_UN 1 11:20:00 stop 5003 seq 1 -> candidate ['NAV_ACTV_657_9115'] statico[numero] None None
+entità: 47 | età del feed (s): 0
+rt AUT_ACTV_657_12944 1_UN 0 17:33:00 stop 5052 seq 15 -> candidate ['NAV_ACTV_657_12944'] statico[numero] None None
+rt AUT_ACTV_657_13262 2_UN 1 17:49:00 stop 5025 seq 6 -> candidate ['NAV_ACTV_657_13413', 'NAV_ACTV_657_13262'] statico[numero] None None
+rt AUT_ACTV_657_13001 1_UN 0 17:57:00 stop 5040 seq 8 -> candidate ['NAV_ACTV_657_13001'] statico[numero] None None
+rt AUT_ACTV_657_13959 5.1_UN 0 17:20:00 stop 5015 seq 14 -> candidate ['NAV_ACTV_657_13959'] statico[numero] None None
+rt AUT_ACTV_657_14232 4.1_UN 0 16:32:00 stop 5061 seq 28 -> candidate ['NAV_ACTV_657_14232'] statico[numero] None None
+rt AUT_ACTV_657_13439 2_UN 0 18:01:00 stop 5050 seq 6 -> candidate ['NAV_ACTV_657_13439', 'NAV_ACTV_657_13288'] statico[numero] None None
 rt   0  stop  seq 0 -> candidate [] statico[numero] None None
-rt   0  stop  seq 0 -> candidate [] statico[numero] None None
-rt AUT_ACTV_657_9568 2_UN 1 10:43:00 stop 5075 seq 9 -> candidate ['NAV_ACTV_657_9568'] statico[numero] None None
-rt   0  stop  seq 0 -> candidate [] statico[numero] None None
-rt AUT_ACTV_657_9298 1_UN 0 11:21:00 stop 5027 seq 1 -> candidate ['NAV_ACTV_657_9298'] statico[numero] None None
-rt AUT_ACTV_657_10247 5.1_UN 0 11:20:00 stop 5094 seq 1 -> candidate ['NAV_ACTV_657_10247'] statico[numero] None None
-{'corse': 45, 'corse presenti nel GTFS': 0, 'senza trip_id (mezzo fuori corsa)': 16, 'con AUT_->NAV_: presente nel GTFS': 29, '...stessa linea': 28, '...stessa partenza': 28, '...stessa fermata/sequenza': 29, 'ultimo numero = trip_id statico': 0, 'route+partenza: una sola corsa': 24, 'route+partenza: piu corse': 4, 'route+partenza: nessuna': 17}
+rt AUT_ACTV_657_13240 2_UN 1 17:37:00 stop 5049 seq 9 -> candidate ['NAV_ACTV_657_13390', 'NAV_ACTV_657_13240'] statico[numero] None None
+{'corse': 47, 'corse presenti nel GTFS': 0, 'senza trip_id (mezzo fuori corsa)': 13, 'con AUT_->NAV_: presente nel GTFS': 34, '...stessa linea': 34, '...stessa partenza': 34, '...stessa fermata/sequenza': 34, 'ultimo numero = trip_id statico': 0, 'route+partenza: una sola corsa': 23, 'route+partenza: piu corse': 11, 'route+partenza: nessuna': 13}
 esempio: id: "VehiclePosition_354"
 vehicle {
   trip {
-    trip_id: "AUT_ACTV_657_9465"
-    start_time: "11:13:00"
-    start_date: "20261231"
+    trip_id: "AUT_ACTV_657_12944"
+    start_time: "17:33:00"
+    start_date: "20270102"
     schedule_relationship: SCHEDULED
-    route_id: "2_UN"
+    route_id: "1_UN"
     direction_id: 0
   }
   position {
-    latitude: 45.4268761
-    longitude: 12.325675
-    bearing: 256
+    latitude: 45.4321327
+    longitude: 12.337306
+    bearing: 81
   }
-  current_stop_sequence: 4
-  timestamp: 1798712684
-  stop_id: "5082"
+  current_stop_sequence: 15
+  timestamp: 1798910307
+  stop_id: "5052"
   vehicle {
     id: "354"
     label: "86"
