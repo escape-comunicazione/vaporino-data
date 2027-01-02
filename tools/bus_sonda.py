@@ -101,6 +101,39 @@ def main():
                         coppie[(r, rs)] += 1
             print(f'{nome}: coppie (linea RT, linea GTFS) con stesso numero di corsa: {coppie.most_common(15)}')
             print(f'{nome}: linee nel GTFS (prime parti, prime 30): {sorted(rotte_st)[:30]}')
+    diagnosi_calendario()
+
+
+def diagnosi_calendario():
+    """Corse del tempo reale per data di partenza, abbinate o no, e periodo di validità dei servizi usati."""
+    from google.transit import gtfs_realtime_pb2
+    z = zipfile.ZipFile(io.BytesIO(scarica(GTFS)))
+    viaggi = tabella(z, 'trips.txt')
+    calendari = {c['service_id']: c for c in tabella(z, 'calendar.txt')}
+    per_numero = {}
+    for v in viaggi:
+        per_numero.setdefault(v['trip_id'].replace('AUT_ACTV_', '', 1).split('_', 1)[-1], []).append(v)
+    feed = gtfs_realtime_pb2.FeedMessage()
+    feed.ParseFromString(scarica(TU))
+    abbinate, non, servizi = Counter(), Counter(), Counter()
+    for e in feed.entity:
+        if not e.HasField('trip_update'):
+            continue
+        t = e.trip_update.trip
+        num = t.trip_id.replace('AUT_ACTV_', '', 1).split('_', 1)[-1]
+        data = t.start_date or 'vuota'
+        if num in per_numero:
+            abbinate[data] += 1
+            for v in per_numero[num]:
+                servizi[v['service_id']] += 1
+        else:
+            non[data] += 1
+    print('tripUpdates per data di partenza, abbinate:', dict(abbinate))
+    print('tripUpdates per data di partenza, non abbinate:', dict(non))
+    print('servizi delle corse abbinate (corse, periodo calendar.txt):')
+    for sid, n in servizi.most_common(10):
+        c = calendari.get(sid, {})
+        print(f'  {sid}: {n} corse, periodo {c.get("start_date")}-{c.get("end_date")}')
 
 
 if __name__ == '__main__':
