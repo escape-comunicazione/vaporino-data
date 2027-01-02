@@ -1,7 +1,7 @@
 """Converte il GTFS di ACTV Navigazione (e le linee bus del Lido) nei JSON leggeri usati dall'app (cartella data/).
 
 Orari in secondi dalla mezzanotte del giorno di servizio (possono superare 86400).
-Le linee bus del Lido (11, A, B, C, V) vengono dal GTFS automobilistico, senza tempo reale:
+Le linee bus e tram (tutte quelle del GTFS automobilistico) vengono dal GTFS automobilistico, senza tempo reale:
 i loro ID hanno il prefisso "B" per non confondersi con quelli dei vaporetti.
 Uso: python tools/genera.py [file.zip]   (senza argomento scarica il feed ufficiale dei vaporetti)
 """
@@ -12,7 +12,7 @@ STATIC = 'https://actv.avmspa.it/sites/default/files/attachments/opendata/naviga
 BUS = 'https://actv.avmspa.it/sites/default/files/attachments/opendata/automobilistico/actv_aut.zip'
 PREFIX = 'NAV_ACTV_'  # nel tempo reale è AUT_ACTV_
 BUS_PREFIX = 'AUT_ACTV_'
-BUS_LINEE = {'11', 'A', 'B', 'C', 'V'}  # linee bus del Lido (nome breve)
+BUS_LINEE = None  # None = tutte le linee del GTFS automobilistico (bus e tram)
 DEST = 'data'
 DAYS = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
 
